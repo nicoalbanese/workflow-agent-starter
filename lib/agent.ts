@@ -1,4 +1,4 @@
-import { openai } from "@ai-sdk/openai";
+import { anthropic } from "@ai-sdk/anthropic";
 import { convertToModelMessages, InferAgentUIMessage, ToolLoopAgent, UIMessageChunk, type UIMessage } from "ai";
 import { bash } from "./tools";
 import { Sandbox } from "@vercel/sandbox";
@@ -14,7 +14,9 @@ export const agentContextSchema = z.object({
 export type AgentContext = z.infer<typeof agentContextSchema>;
 
 const tools = {
-  webSearch: openai.tools.webSearch(),
+  webSearch: anthropic.tools.webSearch_20250305({
+    maxUses: 5,
+  }),
   bash,
 } as const;
 
@@ -25,7 +27,7 @@ export async function runAgent(messages: UIMessage[]): Promise<ReadableStream<UI
   const instructions = await getInstructions(sandbox);
 
   const agent = new ToolLoopAgent({
-    model: "openai/gpt-5.3-chat",
+    model: "anthropic/claude-sonnet-4.6",
     tools,
     experimental_context: agentContextSchema.parse({ sandbox }),
     instructions,
